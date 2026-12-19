@@ -23,10 +23,10 @@ from functools import lru_cache
 from pathlib import Path
 
 import pytest
-from alembic import command
-from alembic.config import Config
 
 import app.models  # noqa: F401  registers every table on Base.metadata
+from alembic import command
+from alembic.config import Config
 from app.database.base import Base
 from app.models import EXPECTED_TABLES
 

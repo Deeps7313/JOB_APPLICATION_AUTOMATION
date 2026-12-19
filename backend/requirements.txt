@@ -16,10 +16,12 @@ SQLAlchemy[asyncio]==2.0.36
 asyncpg==0.30.0
 alembic==1.14.0
 
+# --- Authentication ---------------------------------------------------------
+argon2-cffi==25.1.0
+
 # ---------------------------------------------------------------------------
 # Deferred to later phases (deliberately absent from Phase 1 so the skeleton
 # cannot silently start doing network or AI work):
-#   Phase 2  argon2-cffi            password hashing / sessions
 #   Phase 3  PyMuPDF, python-docx   resume parsing, clamd malware scanning
 #   Phase 5  sentence-transformers, scikit-learn, spacy   matching
 #   Phase 6  chromadb               candidate-isolated vector storage
