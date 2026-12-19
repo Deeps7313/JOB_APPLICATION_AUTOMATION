@@ -1,0 +1,12 @@
+# JobApply AI - backend development dependencies (Phase 1)
+# Install with:
+#   python3 -m pip install -r backend/requirements-dev.txt
+
+pytest==8.3.4
+pytest-asyncio==0.25.2
+httpx==0.28.1
+ruff==0.8.6
+mypy==1.14.1
+
+# Security scanning (used from Phase 14, listed here so CI can install once)
+bandit==1.8.0
