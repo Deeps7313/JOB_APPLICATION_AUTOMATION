@@ -1,0 +1,124 @@
+# JobApply AI - local topology (Phase 1)
+#
+# Network posture:
+#   - postgres and chromadb are attached to the internal network only and publish
+#     no port, so neither is reachable from the host or the internet;
+#   - the two published ports are bound to loopback, so they are reachable from
+#     the developer machine and nowhere else;
+#   - only the backend holds database credentials. The frontend container never
+#     receives one, and the browser worker (Phase 11) will get its own service
+#     with its own network and no database access.
+#
+# Setup: cp .env.example .env, then replace every REPLACE_ME value. POSTGRES_PASSWORD
+# is required - compose refuses to start without it rather than defaulting to a
+# well-known password.
+
+name: jobapply-ai
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-jobapply}
+      POSTGRES_USER: ${POSTGRES_USER:-jobapply}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  chromadb:
+    image: chromadb/chroma:0.5.23
+    environment:
+      IS_PERSISTENT: "TRUE"
+      # Outbound analytics telemetry is switched off: retrieval data is candidate
+      # personal data and must not leave the deployment.
+      ANONYMIZED_TELEMETRY: "FALSE"
+    volumes:
+      - chroma_data:/chroma/chroma
+    networks:
+      - internal
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    env_file:
+      - .env
+    environment:
+      # Compose resolves the service name; the host is never a public address.
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-jobapply}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-jobapply}
+      CHROMA_HOST: chromadb
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - resume_data:/data/resumes
+      - generated_data:/data/generated
+    networks:
+      - internal
+    restart: unless-stopped
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    # Phase 1 registers no scheduled jobs: the process starts and heartbeats.
+    command: ["python", "-m", "app.workers.worker"]
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-jobapply}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-jobapply}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - resume_data:/data/resumes
+      - generated_data:/data/generated
+    networks:
+      - internal
+    restart: unless-stopped
+
+  frontend:
+    image: node:22-alpine
+    working_dir: /app
+    command:
+      - sh
+      - -c
+      - "npm install --no-audit --no-fund && npm run dev -- --host 0.0.0.0 --port 5173"
+    environment:
+      # The only value the frontend bundle receives. No secret is ever passed
+      # into this container.
+      VITE_API_BASE_URL: http://127.0.0.1:8000
+      VITE_DEV_PROXY_TARGET: http://backend:8000
+    volumes:
+      - ./frontend:/app
+      - frontend_node_modules:/app/node_modules
+    ports:
+      - "127.0.0.1:5173:5173"
+    depends_on:
+      - backend
+    networks:
+      - internal
+    restart: unless-stopped
+
+networks:
+  internal:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  chroma_data:
+  resume_data:
+  generated_data:
+  frontend_node_modules:

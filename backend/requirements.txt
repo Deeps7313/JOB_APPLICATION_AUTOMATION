@@ -1,0 +1,30 @@
+# JobApply AI - backend runtime dependencies (Phase 1)
+# Pinned for reproducible builds. Install with:
+#   python3 -m pip install -r backend/requirements.txt
+
+# --- API framework ---------------------------------------------------------
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+python-multipart==0.0.20
+
+# --- Validation / settings -------------------------------------------------
+pydantic==2.10.4
+pydantic-settings==2.7.0
+
+# --- Persistence -----------------------------------------------------------
+SQLAlchemy[asyncio]==2.0.36
+asyncpg==0.30.0
+alembic==1.14.0
+
+# ---------------------------------------------------------------------------
+# Deferred to later phases (deliberately absent from Phase 1 so the skeleton
+# cannot silently start doing network or AI work):
+#   Phase 2  argon2-cffi            password hashing / sessions
+#   Phase 3  PyMuPDF, python-docx   resume parsing, clamd malware scanning
+#   Phase 5  sentence-transformers, scikit-learn, spacy   matching
+#   Phase 6  chromadb               candidate-isolated vector storage
+#   Phase 7  provider SDK           LLM generation
+#   Phase 9  langgraph              agent orchestration
+#   Phase 11 playwright             controlled browser automation
+#   Phase 12 apscheduler            scheduled background discovery
+# ---------------------------------------------------------------------------

@@ -1,0 +1,58 @@
+# JobApply AI - backend tooling configuration
+# Ruff (lint + format), mypy (types), pytest (tests)
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["."]
+extend-exclude = ["alembic/versions"]
+
+[tool.ruff.lint]
+# pycodestyle, pyflakes, isort, bugbear, pyupgrade, bandit (S), security-adjacent rules
+select = ["E", "F", "W", "I", "B", "UP", "S", "ASYNC", "RUF"]
+ignore = [
+    "S101",  # asserts are allowed in tests (overridden per-file below)
+    "RUF012",  # ClassVar annotations on SQLAlchemy models are noise
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S311"]
+"alembic/env.py" = ["E402"]
+
+[tool.ruff.lint.flake8-bandit]
+# No subprocess usage expected in Phase 1; keep the check strict.
+
+[tool.mypy]
+python_version = "3.11"
+warn_unused_configs = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+no_implicit_optional = true
+strict_equality = true
+plugins = ["pydantic.mypy"]
+exclude = ["alembic/versions/.*", "tests/"]
+
+[[tool.mypy.overrides]]
+module = ["app.models.*", "app.database.*", "alembic.*"]
+# SQLAlchemy declarative constructs are dynamically typed; the ORM layer is
+# verified by the schema parity test instead of mypy.
+ignore_errors = true
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+asyncio_mode = "auto"
+# Fixtures are function-scoped, so the loop scope must match. Without this,
+# pytest-asyncio warns and its future default changes behaviour silently.
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-q --strict-markers --strict-config"
+filterwarnings = ["error::DeprecationWarning:app.*"]
+markers = [
+    "unit: fast, isolated tests",
+    "integration: tests that need application wiring",
+    "security: authorization, injection and boundary tests",
+    "automation: browser/automation boundary tests",
+]

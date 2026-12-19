@@ -1,0 +1,78 @@
+# ---------------------------------------------------------------------------
+# Secrets: never commit real values. .env.example documents the required keys.
+# ---------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+service-account*.json
+credentials*.json
+
+# ---------------------------------------------------------------------------
+# Candidate data: real resumes and generated documents never enter git.
+# Only the .gitkeep placeholders are tracked.
+# ---------------------------------------------------------------------------
+data/resumes/*
+!data/resumes/.gitkeep
+data/generated/*
+!data/generated/.gitkeep
+data/sample_jobs/*
+!data/sample_jobs/.gitkeep
+data/uploads/
+data/tmp/
+data/chroma/
+
+# ---------------------------------------------------------------------------
+# Python
+# ---------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+.ENV
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.tox/
+*.log
+
+# ---------------------------------------------------------------------------
+# Node / frontend
+# ---------------------------------------------------------------------------
+node_modules/
+dist/
+dist-ssr/
+.vite/
+*.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.tsbuildinfo
+
+# ---------------------------------------------------------------------------
+# OS / editor
+# ---------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
